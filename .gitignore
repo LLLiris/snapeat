@@ -1,0 +1,44 @@
+# SnapEats project ignore list
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment files
+.env
+
+# IDE/editor settings
+.idea/
+.vscode/
+
+# Node/Vite frontend artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Data and uploads (large or generated)
+data/
+backend/uploads/
+uploads/
+temp_uploads/
+archives/
+
+# Models and weights (use Git LFS if needed)
+models/
+*.bin
+*.h5
+
+# Logs and local databases
+*.log
+*.sqlite
+*.db
+
+# OS generated files
+Thumbs.db
+.DS_Store

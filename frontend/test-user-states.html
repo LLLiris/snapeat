@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户状态测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        button {
+            margin: 5px;
+            padding: 10px 15px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>膳知(NutriMind) 用户状态测试</h1>
+
+    <div class="test-section">
+        <h2>当前用户状态</h2>
+        <div id="currentStatus" class="status">加载中...</div>
+        <button onclick="checkCurrentStatus()">刷新状态</button>
+    </div>
+
+    <div class="test-section">
+        <h2>模拟新用户</h2>
+        <p>清除所有用户数据，模拟新用户首次访问</p>
+        <button onclick="simulateNewUser()">模拟新用户</button>
+    </div>
+
+    <div class="test-section">
+        <h2>模拟老用户</h2>
+        <p>设置完整的用户配置和营养目标</p>
+        <button onclick="simulateExistingUser()">模拟老用户</button>
+    </div>
+
+    <div class="test-section">
+        <h2>模拟营养数据</h2>
+        <p>添加一些模拟的今日营养记录</p>
+        <button onclick="addMockNutritionData()">添加模拟数据</button>
+        <button onclick="clearNutritionData()">清除营养数据</button>
+    </div>
+
+    <div class="test-section">
+        <h2>快速跳转</h2>
+        <button onclick="goToHome()">跳转到首页</button>
+        <button onclick="goToAnalysis()">跳转到分析页</button>
+        <button onclick="goToProfile()">跳转到个人资料</button>
+    </div>
+
+    <script>
+        function checkCurrentStatus() {
+            const status = document.getElementById('currentStatus');
+
+            const healthGoal = localStorage.getItem('health_goal');
+            const heightCm = localStorage.getItem('height_cm');
+            const weightKg = localStorage.getItem('weight_kg');
+            const targetWeightKg = localStorage.getItem('target_weight_kg');
+            const nutritionGoals = localStorage.getItem('nutrition_goals');
+            const sessionId = localStorage.getItem('session_id');
+
+            const isProfileComplete = healthGoal && heightCm && weightKg && targetWeightKg;
+
+            status.innerHTML = `
+                <strong>用户类型:</strong> ${isProfileComplete ? '老用户' : '新用户'}<br>
+                <strong>健康目标:</strong> ${healthGoal || '未设置'}<br>
+                <strong>身高:</strong> ${heightCm || '未设置'} cm<br>
+                <strong>体重:</strong> ${weightKg || '未设置'} kg<br>
+                <strong>目标体重:</strong> ${targetWeightKg || '未设置'} kg<br>
+                <strong>营养目标:</strong> ${nutritionGoals ? '已设置' : '未设置'}<br>
+                <strong>会话ID:</strong> ${sessionId || '未生成'}
+            `;
+        }
+
+        function simulateNewUser() {
+            // 清除所有用户相关数据
+            localStorage.removeItem('health_goal');
+            localStorage.removeItem('height_cm');
+            localStorage.removeItem('weight_kg');
+            localStorage.removeItem('target_weight_kg');
+            localStorage.removeItem('nutrition_goals');
+            localStorage.removeItem('nutritionGoals');
+            localStorage.removeItem('calorieGoal');
+            localStorage.removeItem('proteinGoal');
+            localStorage.removeItem('fatGoal');
+
+            alert('已清除所有用户数据，现在是新用户状态');
+            checkCurrentStatus();
+        }
+
+        function simulateExistingUser() {
+            // 设置完整的用户配置
+            localStorage.setItem('health_goal', '减重');
+            localStorage.setItem('height_cm', '170');
+            localStorage.setItem('weight_kg', '70');
+            localStorage.setItem('target_weight_kg', '65');
+
+            // 设置营养目标
+            const nutritionGoals = {
+                calories: 1800,
+                protein: 120,
+                fat: 60
+            };
+            localStorage.setItem('nutrition_goals', JSON.stringify(nutritionGoals));
+
+            alert('已设置完整的用户配置，现在是老用户状态');
+            checkCurrentStatus();
+        }
+
+        function addMockNutritionData() {
+            // 这里只是模拟，实际的营养数据需要通过API获取
+            alert('注意：实际的营养数据需要通过后端API获取，这里只是模拟localStorage中的目标数据');
+        }
+
+        function clearNutritionData() {
+            localStorage.removeItem('session_id');
+            alert('已清除会话ID，下次访问将生成新的会话');
+            checkCurrentStatus();
+        }
+
+        function goToHome() {
+            window.open('http://localhost:3000/', '_blank');
+        }
+
+        function goToAnalysis() {
+            window.open('http://localhost:3000/analysis', '_blank');
+        }
+
+        function goToProfile() {
+            window.open('http://localhost:3000/profile', '_blank');
+        }
+
+        // 页面加载时检查状态
+        window.onload = function () {
+            checkCurrentStatus();
+        };
+    </script>
+</body>
+
+</html>

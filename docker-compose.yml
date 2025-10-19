@@ -1,0 +1,93 @@
+version: '3.8'
+
+services:
+  # PostgreSQL 数据库服务
+  postgres:
+    image: postgres:15
+    container_name: nutrimind_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nutrimind
+      POSTGRES_USER: nutrimind_user
+      POSTGRES_PASSWORD: nutrimind_pass
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - nutrimind_network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U nutrimind_user -d nutrimind" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis 缓存服务
+  redis:
+    image: redis:7
+    container_name: nutrimind_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass nutrimind_redis_pass
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - nutrimind_network
+    healthcheck:
+      test: [ "CMD", "redis-cli", "--raw", "incr", "ping" ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # 可选：Redis 管理界面 (开发环境使用)
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: nutrimind_redis_ui
+    restart: unless-stopped
+    environment:
+      - REDIS_HOSTS=local:redis:6379:0:nutrimind_redis_pass
+    ports:
+      - "8081:8081"
+    networks:
+      - nutrimind_network
+    depends_on:
+      - redis
+    profiles:
+      - dev
+
+  # 可选：PostgreSQL 管理界面 (开发环境使用)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: nutrimind_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@nutrimind.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "8080:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - nutrimind_network
+    depends_on:
+      - postgres
+    profiles:
+      - dev
+
+# 数据卷定义
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  pgadmin_data:
+    driver: local
+
+# 网络定义
+networks:
+  nutrimind_network:
+    driver: bridge

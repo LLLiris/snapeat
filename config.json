@@ -1,0 +1,13 @@
+{
+  "volcengine": {
+    "api_key": "133dd0c8-11b7-4b2e-a364-26fe09f0f1ab",
+    "base_url": "https://ark.cn-beijing.volces.com/api/v3/chat/completions",
+    "model": "kimi-k2-250905",
+    "timeout": 90,
+    "max_retries": 5,
+    "retry_delay_base": 2,
+    "retry_delay_max": 60
+  },
+  "api_version": "v1",
+  "log_level": "INFO"
+}
